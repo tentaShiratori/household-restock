@@ -23,6 +23,13 @@ mise exec -- npm ci
 # 期待末尾: OK: 品質チェック完了（AWS 未接続・AWS 上の業務検証は未実施）
 ```
 
+TLA+ だけ再実行するとき:
+
+```bash
+./scripts/check-tla.sh
+# 期待末尾: OK: TLA+ モデル検査完了（本番は違反 0、壊れた変種は期待どおり失敗。AWS 未接続）
+```
+
 | 何 | ツールと版 | コマンド |
 | --- | --- | --- |
 | unit + coverage（fail-under 80） | pytest 8.4.2 / pytest-cov 7.0.0 | `mise exec -- uv run pytest` |
@@ -30,6 +37,7 @@ mise exec -- npm ci
 | deadcode | vulture 2.14 | `vulture src tests` |
 | typecheck | **ty 0.0.99**（Beta / 1.0 前） | `mise exec -- uv run ty check` |
 | e2e | npm e2e 0.23.0 + `@e2e-dev/web` 0.15.5 | `e2e:doctor` / `test:e2e`（localhost memory UI） |
+| TLA+ / TLC | Java Temurin 21.0.13.1+2.0.LTS、TLA+ Tools 1.8.0 | `./scripts/check-tla.sh`（`check.sh` にも含む） |
 
 - coverage の測定対象は骨格 `src/household_restock` のみ。**業務品質を示さない**
 - ty は Astral 製。uv の dev 依存で固定。設定は `pyproject.toml` の `[tool.ty.*]`（全ルール error、警告も失敗、Python 3.12）
@@ -89,10 +97,12 @@ mise exec -- skills list
 
 | 何 | どこで固定するか |
 | --- | --- |
-| Python / Node / `skills` / **uv** CLI | `mise.toml` + `mise.lock` |
+| Python / Node / `skills` / **uv** CLI / **Java** | `mise.toml` + `mise.lock` |
 | pytest / cov / Ruff / ty / vulture / aws-sam-cli | `pyproject.toml` の `dependency-groups.dev` + `uv.lock` |
 | e2e（npm） | `package.json` + `package-lock.json`（mise の npm ツールには載せない。実行は `mise exec -- npm …`） |
+| TLA+ Tools（`tla2tools.jar`） | 版 1.8.0 + `formal/tla/tla2tools.sha256`。取得先は `scripts/check-tla.sh`。jar 本体は Git に入れない |
 | 文書改善スキル本体 | `.agents/skills/` + `skills-lock.json` + `docs/skills-sources.md` |
+| 補充モデルの再検証手順 | `.agents/skills/verify-restock-tla/SKILL.md` |
 
 - Python **本体**は mise の 3.12.16。uv は `python-preference = only-system` で別系統を取らない
 - パッケージの同期・実行は `mise exec -- uv sync --locked` と `mise exec -- uv run …`

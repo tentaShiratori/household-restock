@@ -42,3 +42,9 @@ credentials
 node_modules/
 .e2e/
 *.tsbuildinfo
+
+# TLA+ / TLC（jar は SHA-256 固定で取得。状態ディレクトリとトレースは残さない）
+.cache/
+formal/tla/states/
+formal/tla/*_TTrace_*.tla
+formal/tla/*_TTrace_*.bin

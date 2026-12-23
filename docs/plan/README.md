@@ -71,7 +71,7 @@ v0.1.0 の「画面なし」は**その版の非範囲**であり、全体方針
 
 | 層 | できること | できないこと / 注意 |
 | --- | --- | --- |
-| いま（環境+品質ツール） | `./scripts/check.sh`（unit/coverage/ruff/vulture/ty/e2e）。coverage は骨格のみで**業務品質を示さない** | AWS 上の業務正しさは保証しない。e2e は localhost memory UI のみ |
+| いま（環境+品質ツール） | `./scripts/check.sh`（unit/coverage/ruff/vulture/ty/e2e/TLC）。coverage は骨格のみで**業務品質を示さない**。TLC は有界モデルの不変条件を見る | AWS 上の業務正しさは保証しない。e2e は localhost memory UI のみ。TLC の成功は AWS 実行の代わりにならない |
 | ローカル（各版実装後） | 純ロジック、API 境界、状態遷移、模擬再送、画面操作（e2e は v0.3.0 以降）、`sam validate`/`build`（template がある版） | Streams / IAM / SFN の本番時間挙動を SAM Local だけで保証しない |
 | AWS（ユーザー側） | 実起動数、並行、timeout、callback、Retry/Catch、Wait、直接更新、補償履歴、画面 API、削除再作成 | エージェントは AWS 接続・デプロイ・削除を**しない**。計画上はユーザー実施 |
 
@@ -81,3 +81,4 @@ v0.1.0 の「画面なし」は**その版の非範囲**であり、全体方針
 
 - 環境手順: [../../README.md](../../README.md)
 - 文書スキル手順: [../../AGENTS.md](../../AGENTS.md)
+- TLA+ 検証: [tla-verification.md](tla-verification.md)
