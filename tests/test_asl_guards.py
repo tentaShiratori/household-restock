@@ -11,6 +11,7 @@ from household_restock.asl_guards import (
     CATCH_RESULT_PATH,
     TIMEOUT_STATUS_CONDITION,
     assert_catch_preserves_input,
+    assert_put_restock_keeps_input,
     assert_release_lock_policy,
     assert_timeout_is_conditional,
     catchers,
@@ -45,6 +46,15 @@ def test_wait_for_approval_catch_keeps_item_ids(asl: dict[str, Any]) -> None:
     assert "ApprovalRejected" in errors
     for catcher in catchers(state):
         assert catcher["ResultPath"] == CATCH_RESULT_PATH
+
+
+def test_put_restock_request_keeps_execution_input(asl: dict[str, Any]) -> None:
+    states = asl["States"]
+    assert isinstance(states, dict)
+    state = states["PutRestockRequest"]
+    assert isinstance(state, dict)
+    assert_put_restock_keeps_input(state)
+    assert state.get("Next") == "WaitForApproval"
 
 
 def test_put_and_mark_states_preserve_input_on_catch(asl: dict[str, Any]) -> None:
@@ -182,6 +192,16 @@ def test_broken_release_lock_states_all_is_detected() -> None:
     }
     with pytest.raises(AssertionError, match="unexpected"):
         assert_release_lock_policy(broken)
+
+
+def test_broken_put_restock_without_result_path_is_detected() -> None:
+    broken = {
+        "Type": "Task",
+        "Resource": "arn:aws:states:::dynamodb:putItem",
+        "Next": "WaitForApproval",
+    }
+    with pytest.raises(AssertionError, match="ResultPath"):
+        assert_put_restock_keeps_input(broken)
 
 
 def test_broken_unconditional_timeout_is_detected() -> None:

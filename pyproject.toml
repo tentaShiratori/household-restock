@@ -9,6 +9,10 @@ dependencies = []
 # ランタイム業務依存はまだ持たない。
 # Python 本体は mise（3.12.16）。パッケージは下の dev グループ + uv.lock。
 
+[project.scripts]
+household-restock-floci-guard = "household_restock.floci_guard_cli:main"
+household-restock-floci-verify = "household_restock.floci_verify:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
@@ -19,6 +23,7 @@ packages = ["src/household_restock"]
 [dependency-groups]
 dev = [
   "aws-sam-cli==1.145.2",
+  "boto3==1.43.126",
   "pytest==8.4.2",
   "pytest-cov==7.0.0",
   "ruff==0.14.3",
@@ -54,6 +59,8 @@ omit = [
   "*/household_restock/aws_http_store.py",
   "*/household_restock/local_server.py",
   "*/household_restock/order_lambda.py",
+  "*/household_restock/floci_verify.py",
+  "*/household_restock/floci_guard_cli.py",
 ]
 
 [tool.coverage.report]
@@ -106,4 +113,6 @@ exclude = [
   "*/aws_http_store.py",
   "*/local_server.py",
   "*/order_lambda.py",
+  "*/floci_verify.py",
+  "*/floci_guard_cli.py",
 ]
