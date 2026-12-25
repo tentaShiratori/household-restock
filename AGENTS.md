@@ -44,6 +44,19 @@ TLA+ だけ再実行するとき:
 - e2e は v0.3.0 の最小画面（memory 中継）を Chromium で叩く。AWS には繋がない。エージェント手順で `--pass-with-no-tests` は使わない
 - 環境スモークだけなら `./scripts/check-env.sh`
 - GitHub Actions CI は未導入（依頼があれば別 PR で提案）
+- Floci 検証は `./scripts/verify-floci.sh`（Docker / Floci が必要）。`./scripts/check.sh` には含めない
+- Floci 向けスクリプトは `AWS_ENDPOINT_URL` が `http://localhost:...` または `http://127.0.0.1:...` 以外なら終了する
+- Floci 通過を実 AWS 検証済みと書かない。手順は [docs/floci-verify.md](docs/floci-verify.md)
+
+## Floci ローカル検証（check.sh とは独立）
+
+```bash
+./scripts/floci-up.sh
+./scripts/verify-floci.sh
+./scripts/floci-down.sh
+```
+
+本物の AWS には接続しない。受け入れ F / G と、実アカウント上の A〜H は対象外のまま。
 
 ## 文書を直す手順
 

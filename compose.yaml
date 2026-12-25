@@ -1,0 +1,20 @@
+# Floci 2.7.0 を loopback:4566 だけで待ち受ける。
+# Lambda 実行のため Docker socket を渡す。UI sidecar は起動しない。
+# コンテナ間通信が使えない環境では scripts/floci-up.sh が host network に切り替える。
+services:
+  floci:
+    image: floci/floci:2.7.0
+    container_name: household-restock-floci
+    user: "0:0"
+    ports:
+      - "127.0.0.1:4566:4566"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      FLOCI_DEFAULT_REGION: ap-northeast-1
+      FLOCI_STORAGE_MODE: memory
+      FLOCI_SERVICES_UI_ENABLED: "false"
+      FLOCI_HOSTNAME: floci
+      FLOCI_DOCKER_HOST_OVERRIDE: floci
+      FLOCI_SERVICES_LAMBDA_DOCKER_NETWORK: household-restock_default
+      FLOCI_SERVICES_LAMBDA_INIT_TIMEOUT_SECONDS: "60"

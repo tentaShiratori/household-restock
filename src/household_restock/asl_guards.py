@@ -66,6 +66,23 @@ def assert_release_lock_policy(state: dict[str, Any]) -> None:
             raise AssertionError("ReleaseLock ConditionalCheckFailed must go to Done")
 
 
+def assert_put_restock_keeps_input(state: dict[str, Any]) -> None:
+    """PutItem の成功結果で入力全体を置き換えない。
+
+    ResultPath 省略時の既定は `$`。DynamoDB PutItem は `{}` を返すため、
+    後続の WaitForApproval が `$.itemId` を解決できず States.Runtime になる。
+    """
+    if "ResultPath" not in state:
+        raise AssertionError(
+            "PutRestockRequest must set ResultPath=null to keep itemId/streamEventId"
+        )
+    if state.get("ResultPath") is not None:
+        raise AssertionError(
+            "PutRestockRequest ResultPath must be null to keep itemId/streamEventId; "
+            f"got {state.get('ResultPath')!r}"
+        )
+
+
 def assert_timeout_is_conditional(state: dict[str, Any]) -> None:
     params = state.get("Parameters") or {}
     if not isinstance(params, dict):

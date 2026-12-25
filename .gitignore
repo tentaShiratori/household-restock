@@ -16,6 +16,9 @@ htmlcov/
 .tox/
 .nox/
 
+# Floci ローカル状態（バイナリ・pid・ログ。認証情報は置かない）
+.floci/
+
 # SAM / AWS ローカル成果物（将来用。認証情報は絶対にコミットしない）
 .aws-sam/
 samconfig.toml
