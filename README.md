@@ -3,20 +3,22 @@
 **次にやること:** 下の「1. 導入」→ `./scripts/check.sh` →（任意）`./scripts/verify-floci.sh` →（任意）`mise exec -- uv run python scripts/serve-ui.py` → 自分の AWS で [再作成](docs/recreate.md) と [v1.0.0 検証](docs/aws-verify-v1.0.0.md)。
 
 Lambda・Step Functions・DynamoDB を学ぶ日用品自動補充の練習用リポジトリ。  
-**いまあるもの:** [完成までの計画](docs/plan/README.md)、品質ツール、**v0.1.0〜v1.0.0**（判定・占有・承認・画面・注文/Wait・冪等加算・補償・受け入れ表・選定理由・`template.yaml`）。  
+
+**いまあるもの:** [完成までの計画](docs/plan/README.md)、品質ツール、**v0.1.0〜v1.0.0**（判定・占有・承認・画面・注文/Wait・冪等加算・補償・受け入れ表・選定理由・`template.yaml`）、TLA+ による補充のモデル検査（`formal/tla/`）。  
 **ないもの:** AWS デプロイ済み環境（**エージェントは AWS に接続しない**）。A〜H は **実装済み・AWS 検証待ち**。Floci でのローカル検証は [docs/floci-verify.md](docs/floci-verify.md)。Floci 通過は実 AWS 確認済みを意味しない。
 
 ## ツールの役割（二重管理しない）
 
 | 層 | 固定の場所 | 中身 |
 | --- | --- | --- |
-| ランタイム / CLI | `mise.toml` + `mise.lock` | Python **3.12.16**、Node **22.23.4**、`npm:skills` **1.7.6**、**uv 0.13.7** |
+| ランタイム / CLI | `mise.toml` + `mise.lock` | Python **3.12.16**、Node **22.23.4**、`npm:skills` **1.7.6**、**uv 0.13.7**、Java **Temurin 21.0.13.1+2.0.LTS** |
 | Python パッケージ | `pyproject.toml` + `uv.lock` | pytest / pytest-cov / Ruff / **ty** / vulture / **aws-sam-cli**、`src/household_restock` |
 | IaC（v1.0.0） | `template.yaml` + `statemachine/` | Streams・占有・承認・注文・Wait・冪等加算・補償（SAM 管理） |
 | ローカル AWS 代替 | `compose.yaml` + `scripts/floci-*.sh` | Floci **2.7.0**（loopback:4566。本物の AWS には繋がない） |
 | 最小 UI | `web/` + `scripts/serve-ui.py` | localhost 中継（秘密はブラウザに出さない） |
 | e2e（npm） | `package.json` + `package-lock.json` | **e2e 0.23.0** + `@e2e-dev/web` 0.15.5（mise の npm ツールには載せない） |
 | 文書スキル | `.agents/skills/` + `skills-lock.json` | `i-have-adhd` / `yomiyasu`（手順は [AGENTS.md](AGENTS.md)） |
+| TLA+ / TLC | `formal/tla/` + `scripts/check-tla.sh` | TLA+ Tools **1.8.0**（jar は SHA-256 固定で取得。Git には入れない） |
 
 - **mise**: ツール版の固定と `mise exec`
 - **uv**: Python 依存の解決・ロック・仮想環境・`uv run`
@@ -53,6 +55,7 @@ mise exec -- python --version   # 期待: Python 3.12.16
 mise exec -- node --version     # 期待: v22.23.4
 mise exec -- skills --version   # 期待: 1.7.6
 mise exec -- uv --version       # 期待: uv 0.13.7 …
+mise exec -- java -version      # 期待: 21.0.13.1 …
 ```
 
 ### 1-3. Python 依存を同期する（uv）
@@ -98,6 +101,7 @@ mise exec -- skills list
 | deadcode | `vulture src tests` | 未使用なし |
 | typecheck | `ty check`（Astral **ty 0.0.99**、Beta / 1.0 前） | 問題なし（警告も失敗） |
 | e2e tooling | `mise exec -- npm run e2e:version` / `e2e:doctor` | `0.23.0`、doctor 成功 |
+| TLA+ / TLC | `./scripts/check-tla.sh`（`check.sh` 内でも実行） | 本番モデルは違反 0。壊れた変種は期待どおり失敗 |
 
 環境だけ再確認するときは `./scripts/check-env.sh`（SAM と skills の有無も含む軽い確認）。
 
@@ -129,6 +133,17 @@ mise exec -- skills list
 
 詳細と、Floci で見られる範囲 / 実 AWS が必要な範囲は [docs/floci-verify.md](docs/floci-verify.md)。  
 `./scripts/check.sh` は Docker / Floci なしで通る。
+
+### TLA+（ローカルのモデル検査）
+
+```bash
+./scripts/check-tla.sh
+# 期待末尾: OK: TLA+ モデル検査完了（本番は違反 0、壊れた変種は期待どおり失敗。AWS 未接続）
+```
+
+設計と対応表: [docs/plan/tla-verification.md](docs/plan/tla-verification.md)、[formal/tla/README.md](formal/tla/README.md)。  
+AWS 実環境の実行履歴は、この検査の対象外。
+
 
 ### SAM（ローカル）
 
@@ -164,6 +179,7 @@ APPROVAL_SHARED_SECRET='…' \
 - [docs/recreate.md](docs/recreate.md) … 削除・再デプロイと画面中継の再現
 - [docs/floci-verify.md](docs/floci-verify.md) … Floci でのローカル検証（実 AWS の代替ではない）
 - [AGENTS.md](AGENTS.md) … 文書スキルと品質コマンド
+- [docs/plan/tla-verification.md](docs/plan/tla-verification.md) … TLA+ モデルの対応表と境界
 - [docs/skills-sources.md](docs/skills-sources.md) … skill のソース commit / ライセンス
 
 秘密情報・`.venv`・`node_modules`・`.aws-sam`・ビルド成果物は `.gitignore` で除外。

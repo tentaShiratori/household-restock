@@ -7,6 +7,8 @@ python = "3.12.16"
 node = "22.23.4"
 "npm:skills" = "1.7.6"
 uv = "0.13.7"
+# TLC 実行用。TLA+ Tools 1.8.0 は Java 11+。パッチまで固定する。
+java = "temurin-21.0.13.1+2.0.LTS"
 
 [settings]
 # .python-version は補助。正は上記 [tools] と mise.lock
