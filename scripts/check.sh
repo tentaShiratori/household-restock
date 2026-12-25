@@ -58,4 +58,8 @@ echo "== e2e scenarios (localhost memory UI, no AWS) =="
 mise exec -- npm run test:e2e
 # 期待: tests/**/*.e2e.ts が通る。AWS には接続しない。
 
+echo "== TLA+ / TLC (formal/tla, no AWS) =="
+"$ROOT/scripts/check-tla.sh"
+# 期待: 本番モデルは違反 0。壊れた変種は不変条件違反。AWS には接続しない。
+
 echo "OK: 品質チェック完了（AWS 未接続・AWS 上の業務検証は未実施）"
